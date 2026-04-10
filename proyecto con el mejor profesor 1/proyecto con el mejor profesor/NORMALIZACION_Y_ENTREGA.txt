@@ -1,0 +1,44 @@
+================================================================================
+ENTREGA ACADÉMICA — MAPEO REQUISITOS (Word) ↔ IMPLEMENTACIÓN
+Proyecto: base de datos relacional — clientes, planes de entrenamiento, inscripciones
+================================================================================
+
+1) OBJETIVOS ESPECÍFICOS DEL DOCUMENTO
+   • Tablas + normalización       → Tablas clientes, planes, inscripciones, usuarios, auditoría.
+   • Claves primarias y foráneas  → Definidas; inscripciones enlazan cliente_id, plan_id, usuario_id.
+   • ≥20 clientes e inscripciones; ≥5 planes
+                                    → init_db() + función _ensure_minimum_counts() garantizan mínimos
+                                      aunque la base existiera incompleta.
+   • Columna estado en planes     → Campo estado CHECK (ACTIVO | INACTIVO).
+   • Validación por consultas     → consultas_validacion.sql + panel web /admin/validacion (solo admin).
+
+2) NORMALIZACIÓN (resumen)
+   • 1FN: Campos atómicos (correo1/correo2 y teléfonos como columnas separadas; sin listas repetidas).
+   • 2FN: Tablas en 2FN al estar en 1FN y tener PK de un solo atributo (id) donde aplica.
+   • 3FN: No hay dependencias transitivas: datos del cliente solo en clientes; del plan solo en planes;
+          la relación N:M cliente–plan se modela con inscripciones + restricciones FK.
+
+3) ISO 27001 (RNF del Word)
+   RNF1 Autenticación        → Login, bloqueo por intentos, política de longitud.
+   RNF2 Privilegio mínimo   → Roles admin / vendedor; vistas y rutas segregadas.
+   RNF3 Hash contraseñas     → SHA-256 en aplicación (equivalente conceptual a SHA2() en SQL).
+     Nota: SQLite no expone SHA2() en todas las builds; en MySQL se podría usar
+     INSERT ... SHA2(?,256). El criterio "no texto plano" se cumple.
+   RNF4 Auditoría           → fecha_registro por defecto; tabla auditoría + triggers de inmutabilidad.
+   RNF5 Respaldo            → export_backup.py + /admin/backup.sql (RBAC) +
+                                PROCEDIMIENTO_RESPALDO_Y_RESTAURACION.txt
+   RNF6 Integridad          → FK ON DELETE RESTRICT, tipos de datos, PRAGMA foreign_key_check.
+   RNF7 Sesiones / timeout  → Sesión web por inactividad; busy_timeout en SQLite.
+
+4) DIAGRAMA DE ACTIVIDADES
+   Ver archivo diagrama_actividades.mmd (Mermaid). Puede exportarse a PNG desde
+   editores compatibles o https://mermaid.live
+
+5) ARCHIVOS ÚTILES PARA EL DOCENTE
+   • consultas_validacion.sql
+   • backups/ (volcado tras export_backup.py)
+   • base de datos (2).docx — documento de requisitos original
+
+================================================================================
+Última actualización: 2026
+================================================================================

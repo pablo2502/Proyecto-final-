@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FitSuite{% endblock %} · Gestión de gimnasio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% if request.endpoint == 'login' %}page-login{% endif %}{% block body_class %}{% endblock %}">
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="{{ url_for('index') if session.get('username') else url_for('login') }}" class="brand">
+        <span class="brand-mark" aria-hidden="true">◆</span>
+        <span>
+          FitSuite
+          <span class="brand-tagline">Gestión de clientes y membresías</span>
+        </span>
+      </a>
+
+      {% if session.get('username') %}
+      <nav class="main-nav" aria-label="Principal">
+        <a href="{{ url_for('index') }}" class="{% if request.path == '/' or request.endpoint == 'index' %}is-active{% endif %}">Inicio</a>
+        {% if has_perm('administracion.panel') %}
+        <a href="{{ url_for('admin_panel') }}" class="{% if '/admin' in request.path %}is-active{% endif %}">Administración</a>
+        {% endif %}
+      </nav>
+
+      <div class="header-user">
+        <div class="user-chip" title="Sesión activa">
+          <span class="user-avatar" aria-hidden="true">{{ (session.username or '?')[:1]|upper }}</span>
+          <div class="user-meta">
+            <strong>{{ session.username }}</strong>
+            <span class="role-badge {% if session.rol == 'admin' %}role-admin{% endif %}">{{ session.rol }}</span>
+            <small>Sesión activa</small>
+          </div>
+        </div>
+        <a class="btn btn-muted" href="{{ url_for('logout') }}">Salir</a>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          {% if category == "error" %}
+            <div class="msg" role="alert">{{ message }}</div>
+          {% else %}
+            <div class="ok" role="status">{{ message }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

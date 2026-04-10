@@ -1,0 +1,6 @@
+# Dependencias del proyecto (gestor ISO 27001 + Flask)
+flask>=3.0,<4
+
+# Automatización del login al iniciar app (automation_login.py)
+selenium>=4.0,<5
+webdriver-manager>=4.0,<5

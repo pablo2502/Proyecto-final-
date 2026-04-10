@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Validación BD{% endblock %}
+{% block content %}
+
+<header class="page-head">
+  <h1 class="page-title">Validación de base de datos</h1>
+  <p class="page-subtitle">
+    Consultas de comprobación según el alcance académico: verificación de datos, integridad referencial (RNF6) y trazabilidad (RNF4).
+    Solo administración puede ver esta vista.
+  </p>
+</header>
+
+<div class="card">
+         <h3><span class="card-icon" aria-hidden="true">🔎</span> Resultados de consultas</h3>
+  <p class="hint">
+    Archivo equivalente para ejecutar en consola: <code>consultas_validacion.sql</code>
+    (en la carpeta del proyecto). Comando: <code>sqlite3 database.db &lt; consultas_validacion.sql</code>
+  </p>
+  <p><a class="btn btn-muted" href="{{ url_for('admin_panel') }}">← Volver al panel admin</a></p>
+  <hr>
+
+  {% for b in bloques %}
+    <section class="validation-block">
+      <h4>{{ b.titulo }}</h4>
+      <pre class="sql-block">{{ b.sql }}</pre>
+
+      {% if b.error %}
+        <div class="msg">Error al ejecutar: {{ b.error }}</div>
+      {% elif b.keys|length == 0 and b.rows|length == 0 %}
+        <p class="ok fk-ok-msg">Sin filas devueltas (p. ej. PRAGMA foreign_key_check vacío = sin violaciones de FK).</p>
+      {% else %}
+        <div class="table-wrap table-wrap--scroll" role="region" aria-label="Resultado de consulta">
+          <table class="data-table">
+            <thead>
+              <tr>
+                {% for k in b.keys %}
+                  <th>{{ k }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in b.rows %}
+                <tr>
+                  {% for k in b.keys %}
+                    <td>{{ r[k] }}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
+
+{% endblock %}

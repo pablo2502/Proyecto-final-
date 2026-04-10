@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Administración{% endblock %}
+{% block content %}
+
+<header class="page-head">
+  <h1 class="page-title">Centro de administración</h1>
+  <p class="page-subtitle">Planes, cuentas de acceso y registro de auditoría. Diseñado para criterios de segregación de funciones.</p>
+</header>
+
+<div class="card">
+  <h3><span class="card-icon" aria-hidden="true">⚙️</span> Panel administrativo</h3>
+  <p class="admin-toolbar">
+    {% if has_perm('usuarios.administrar') %}
+    <a class="btn btn-primary" href="{{ url_for('register_user') }}">+ Registrar usuario</a>
+    {% endif %}
+    {% if has_perm('sistema.validacion_sql') %}
+    <a class="btn btn-muted" href="{{ url_for('admin_validacion') }}">Validación SQL (consultas)</a>
+    {% endif %}
+    {% if has_perm('sistema.respaldar_bd') %}
+    <a class="btn btn-muted" href="{{ url_for('admin_download_backup') }}">Descargar copia de seguridad (.sql)</a>
+    {% endif %}
+  </p>
+
+  <h4>Roles y permisos (RBAC — extensión modelo USUARIO del ER)</h4>
+  <p class="hint">Cada <strong>rol</strong> agrupa permisos en <code>rol_permiso</code>; los usuarios heredan permisos según su <code>usuarios.rol</code>.</p>
+  <div class="table-wrap table-wrap--scroll" role="region" aria-label="Matriz de permisos">
+  <table class="data-table">
+    <thead>
+    <tr>
+      <th>Rol</th>
+      <th>Permiso</th>
+      <th>Descripción</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for r in rbac_matriz %}
+    <tr>
+      <td><span class="badge {% if r.rol == 'admin' %}badge-admin{% else %}badge-inactive{% endif %}">{{ r.rol }}</span></td>
+      <td><code class="code-pill">{{ r.codigo }}</code></td>
+      <td>{{ r.descripcion }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">Usuarios demo: <code>admin</code> / <code>Admin#2026</code> · <code>vendedor</code> / <code>Vendedor#2026</code> · <code>vendedor2</code> / <code>Ventas#2026</code> (dos cuentas operativas con el mismo conjunto de permisos).</p>
+
+  <h4>Planes de entrenamiento</h4>
+  <p class="hint">RF2 / RF4 · Solo administración crea planes o cambia su estado (RNF2, privilegio mínimo).</p>
+
+  <form method="post" action="{{ url_for('admin_add_plan') }}" class="inline-form-grid">
+    <div class="field">
+      <label>Nombre</label>
+      <input name="nombre" required placeholder="Plan Premium">
+    </div>
+    <div class="field">
+      <label>Precio</label>
+      <input name="precio" required type="text" inputmode="decimal" placeholder="99.99">
+    </div>
+    <div class="field">
+      <label>Duración</label>
+      <input name="duracion" required placeholder="8 semanas">
+    </div>
+    <div class="field">
+      <label>Estado inicial</label>
+      <select name="estado">
+        <option value="ACTIVO">ACTIVO</option>
+        <option value="INACTIVO">INACTIVO</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>&nbsp;</label>
+      <button type="submit">Añadir plan</button>
+    </div>
+  </form>
+
+  <div class="table-wrap table-wrap--scroll" role="region" aria-label="Planes administración">
+  <table class="data-table">
+    <thead>
+    <tr>
+      <th class="col-id">ID</th>
+      <th>Nombre</th>
+      <th>Precio</th>
+      <th>Duración</th>
+      <th>Estado</th>
+      <th class="col-actions">Acción</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for p in planes_admin %}
+    <tr>
+      <td class="col-id">{{ p.id }}</td>
+      <td><strong>{{ p.nombre }}</strong></td>
+      <td class="price-cell">${{ "%.2f"|format(p.precio|float) }}</td>
+      <td>{{ p.duracion }}</td>
+      <td>
+        {% if p.estado == 'ACTIVO' %}
+        <span class="badge badge-active">Activo</span>
+        {% else %}
+        <span class="badge badge-inactive">Inactivo</span>
+        {% endif %}
+      </td>
+      <td class="col-actions">
+        {% if p.estado == 'ACTIVO' %}
+        <form method="post" action="{{ url_for('admin_plan_estado', plan_id=p.id) }}" style="display:inline">
+          <input type="hidden" name="estado" value="INACTIVO">
+          <button type="submit" class="btn btn-muted">Desactivar</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('admin_plan_estado', plan_id=p.id) }}" style="display:inline">
+          <input type="hidden" name="estado" value="ACTIVO">
+          <button type="submit" class="btn btn-primary">Activar</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <hr>
+  <h4>Usuarios del sistema</h4>
+  <div class="table-wrap table-wrap--scroll" role="region" aria-label="Usuarios">
+  <table class="data-table">
+    <thead>
+    <tr>
+      <th class="col-id">ID</th>
+      <th>Usuario</th>
+      <th>Rol</th>
+      <th>Intentos fallidos</th>
+      <th>Bloqueo hasta</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for u in usuarios %}
+    <tr>
+      <td class="col-id">{{ u.id }}</td>
+      <td><strong>{{ u.username }}</strong></td>
+      <td>
+        {% if u.rol == 'admin' %}
+        <span class="badge badge-admin">Admin</span>
+        {% else %}
+        <span class="badge badge-inactive">Operativo</span>
+        {% endif %}
+      </td>
+      <td>{{ u.failed_attempts }}</td>
+      <td>{{ u.locked_until or '—' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <hr>
+  <h4>Auditoría (inscripciones)</h4>
+  <div class="table-wrap table-wrap--scroll" role="region" aria-label="Auditoría">
+  <table class="data-table">
+    <thead>
+    <tr>
+      <th class="col-id">ID</th>
+      <th>Evento</th>
+      <th>Usuario</th>
+      <th>Inscripción</th>
+      <th>Fecha</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for a in auditoria %}
+    <tr>
+      <td class="col-id">{{ a.id }}</td>
+      <td><span class="code-pill">{{ a.evento }}</span></td>
+      <td>{{ a.usuario }}</td>
+      <td>#{{ a.inscripcion_id }}</td>
+      <td>{{ a.fecha_auditoria }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+{% endblock %}

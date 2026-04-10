@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Acceso{% endblock %}
+
+{% block content %}
+<div class="login-page">
+  <section class="login-showcase" aria-hidden="false">
+    <h1>Todo tu gimnasio, en una sola plataforma</h1>
+    <p>
+      FitSuite centraliza clientes, planes de entrenamiento e inscripciones con controles de seguridad
+      pensados para cumplir buenas prácticas (ISO 27001).
+    </p>
+    <p>
+      Ideal para demos comerciales, centros de alto contacto y equipos que venden membresías cada día.
+    </p>
+    <ul class="login-features">
+      <li>Alta y seguimiento de clientes con datos estructurados</li>
+      <li>Planes activos/inactivos y flujo guiado de inscripción</li>
+      <li>Roles administrador y operativo con privilegio mínimo</li>
+      <li>Auditoría de altas y respaldo documentado de la base de datos</li>
+    </ul>
+  </section>
+
+  <div class="login-panel">
+    <div class="login-wrap">
+      <h2>Iniciar sesión</h2>
+      <p class="login-lead">Introduce tus credenciales para entrar al panel.</p>
+
+      <!-- Avisos: ver bloque de mensajes en base (sobre este bloque) -->
+      <!-- IDs alineados con automation_login (Selenium) -->
+      <form method="post" action="{{ url_for('login') }}">
+        <div class="field">
+          <label for="user-name">Usuario</label>
+          <input id="user-name" name="username" autocomplete="username" required placeholder="Ej. admin">
+        </div>
+
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Mínimo 5 caracteres">
+        </div>
+
+        <button id="login-button" type="submit">Entrar al panel</button>
+      </form>
+
+      <div class="login-hint">
+        Demo: <code>admin</code> / <code>Admin#2026</code> · <code>vendedor</code> / <code>Vendedor#2026</code> · <code>vendedor2</code> / <code>Ventas#2026</code><br>
+        RBAC: el rol define permisos vía tablas <code>permiso</code> y <code>rol_permiso</code>. RNF1: mínimo 5 caracteres; caracteres especiales permitidos.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Panel{% endblock %}
+{% block content %}
+
+<header class="page-head">
+  <h1 class="page-title">Panel operativo</h1>
+  <p class="page-subtitle">
+    Gestiona clientes, catálogo de planes e inscripciones con una interfaz clara lista para demostraciones y producción.
+  </p>
+</header>
+
+<div class="grid-2">
+  <div class="card">
+    <h3><span class="card-icon" aria-hidden="true">👤</span> Clientes</h3>
+    {% if not has_perm('clientes.ver_completo') %}
+      <p class="hint">
+        Vista restringida (ISO 27001 / mínimo privilegio): solo identificación del cliente para registrar inscripciones.
+        Dirección, teléfonos y correos son datos gestionados solo por administración.
+      </p>
+    {% endif %}
+
+    {% if has_perm('clientes.crear') %}
+      <h4>Nuevo cliente</h4>
+      <form method="post" action="/add">
+        <div class="field">
+          <label>Nombre</label>
+          <input name="nombre" required>
+        </div>
+        <div class="field">
+          <label>Apellido</label>
+          <input name="apellido" required>
+        </div>
+        <div class="field">
+          <label>Direccion</label>
+          <input name="direccion" required>
+        </div>
+        <div class="field">
+          <label>Teléfono 1</label>
+          <input name="telefono1" required>
+        </div>
+        <div class="field">
+          <label>Teléfono 2</label>
+          <input name="telefono2" required>
+        </div>
+        <div class="field">
+          <label>Correo 1</label>
+          <input name="correo1" required>
+        </div>
+        <div class="field">
+          <label>Correo 2</label>
+          <input name="correo2" required>
+        </div>
+        <button type="submit">Guardar cliente</button>
+      </form>
+      <hr>
+    {% endif %}
+
+  </div>
+
+  <div class="card">
+    <h3><span class="card-icon" aria-hidden="true">💪</span> {% if has_perm('planes.ver_todos') %}Planes de entrenamiento{% else %}Planes disponibles (activos){% endif %}</h3>
+    {% if not has_perm('planes.ver_todos') %}
+      <p class="hint">Solo se listan planes activos; la gestión de planes inactivos es exclusiva de administración.</p>
+    {% endif %}
+    <div class="table-wrap table-wrap--scroll" role="region" aria-label="Planes">
+    <table class="data-table">
+      <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Precio</th>
+        <th>Duración</th>
+        <th>Estado</th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for p in planes %}
+      <tr>
+        <td><strong>{{ p.nombre }}</strong></td>
+        <td class="price-cell">${{ "%.2f"|format(p.precio|float) }}</td>
+        <td>{{ p.duracion }}</td>
+        <td>
+          {% if p.estado == 'ACTIVO' %}
+          <span class="badge badge-active">Activo</span>
+          {% else %}
+          <span class="badge badge-inactive">Inactivo</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+
+    <hr>
+    <h4>Nueva inscripción</h4>
+
+    {% if has_perm('inscripciones.crear') %}
+      <form method="post" action="/inscribir">
+        <div class="field">
+          <label>Cliente</label>
+          <select name="cliente_id" required>
+            {% for c in clientes %}
+              <option value="{{ c.id }}">{{ c.nombre }} {{ c.apellido }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Plan (solo activos)</label>
+          <select name="plan_id" required>
+            {% for p in planes_activos %}
+              <option value="{{ p.id }}">{{ p.nombre }} ({{ p.estado }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <button type="submit">Confirmar inscripción</button>
+      </form>
+    {% else %}
+      <p>Tu rol no tiene permisos para crear inscripciones.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mt-16 card-clientes-table">
+  <h3><span class="card-icon" aria-hidden="true">👤</span> Listado de clientes</h3>
+  <div class="table-wrap table-wrap--clientes-full" role="region" aria-label="Listado de clientes">
+  <table class="data-table data-table-clientes">
+    <thead>
+    <tr>
+      <th class="col-id">ID</th>
+      <th class="col-nombre">Nombre</th>
+      {% if has_perm('clientes.ver_completo') %}
+      <th class="col-direccion">Dirección</th>
+      <th class="col-correos">Correos</th>
+      <th class="col-actions">Acciones</th>
+      {% endif %}
+    </tr>
+    </thead>
+    <tbody>
+    {% for c in clientes %}
+    <tr>
+      <td class="col-id">{{ c.id }}</td>
+      <td class="col-nombre">{{ c.nombre }} {{ c.apellido }}</td>
+      {% if has_perm('clientes.ver_completo') %}
+      <td class="col-direccion">{{ c.direccion }}</td>
+      <td class="cell-emails col-correos">
+        <span class="email-line" title="{{ c.correo1 }}">{{ c.correo1 }}</span>
+        <span class="email-line" title="{{ c.correo2 }}">{{ c.correo2 }}</span>
+      </td>
+      <td class="actions col-actions">
+          {% if has_perm('clientes.editar') %}
+          <a class="btn btn-muted" href="/edit/{{ c.id }}">Editar</a>
+          {% endif %}
+          {% if has_perm('clientes.eliminar') %}
+          <a class="btn btn-danger" href="/delete/{{ c.id }}">Eliminar</a>
+          {% endif %}
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="card mt-16">
+  <h3><span class="card-icon" aria-hidden="true">📋</span> Inscripciones</h3>
+  <div class="table-wrap table-wrap--scroll" role="region" aria-label="Inscripciones">
+  <table class="data-table">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Cliente</th>
+      <th>Plan</th>
+      {% if has_perm('clientes.ver_completo') %}
+      <th>Creado por</th>
+      {% endif %}
+      <th>Fecha registro</th>
+      <th>Estado plan</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for i in inscripciones %}
+      <tr>
+        <td>{{ i.id }}</td>
+        <td>{{ i.cliente }}</td>
+        <td>{{ i.plan }}</td>
+        {% if has_perm('clientes.ver_completo') %}
+        <td>{{ i.creado_por }}</td>
+        {% endif %}
+        <td>{{ i.fecha_registro }}</td>
+        <td>
+          {% if i.plan_estado == 'ACTIVO' %}
+          <span class="badge badge-active">Activo</span>
+          {% else %}
+          <span class="badge badge-inactive">Inactivo</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+{% endblock %}
+

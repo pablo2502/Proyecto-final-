@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Editar cliente{% endblock %}
+{% block content %}
+
+<header class="page-head">
+  <h1 class="page-title">Editar ficha de cliente</h1>
+  <p class="page-subtitle">Actualiza los datos de contacto y ubicación. Los cambios quedan bajo responsabilidad del rol administrador.</p>
+</header>
+
+<div class="card card-narrow">
+  <h3><span class="card-icon" aria-hidden="true">✏️</span> Cliente #{{ cliente.id }}</h3>
+
+  <form method="post" action="{{ url_for('update_cliente', cliente_id=cliente.id) }}">
+    <div class="field">
+      <label>Nombre</label>
+      <input name="nombre" value="{{ cliente.nombre }}" required>
+    </div>
+    <div class="field">
+      <label>Apellido</label>
+      <input name="apellido" value="{{ cliente.apellido }}" required>
+    </div>
+    <div class="field">
+      <label>Dirección</label>
+      <input name="direccion" value="{{ cliente.direccion }}" required>
+    </div>
+    <div class="field">
+      <label>Teléfono 1</label>
+      <input name="telefono1" value="{{ cliente.telefono1 }}" required>
+    </div>
+    <div class="field">
+      <label>Teléfono 2</label>
+      <input name="telefono2" value="{{ cliente.telefono2 }}" required>
+    </div>
+    <div class="field">
+      <label>Correo 1</label>
+      <input name="correo1" value="{{ cliente.correo1 }}" required>
+    </div>
+    <div class="field">
+      <label>Correo 2</label>
+      <input name="correo2" value="{{ cliente.correo2 }}" required>
+    </div>
+    <button type="submit">Guardar cambios</button>
+    <a class="btn btn-muted" href="{{ url_for('index') }}" style="margin-left:10px">Volver al panel</a>
+  </form>
+</div>
+
+{% endblock %}

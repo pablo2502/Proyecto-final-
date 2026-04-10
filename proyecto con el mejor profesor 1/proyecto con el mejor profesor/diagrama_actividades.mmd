@@ -1,0 +1,39 @@
+%% Diagrama de actividades (referencia requisitos: diagrama de actividades académico)
+%% Render: https://mermaid.live o extensión Mermaid en VS Code / Cursor
+
+flowchart TD
+  subgraph acceso["Acceso al sistema (RNF1 ISO 27001)"]
+    A[Inicio] --> B{¿Usuario autenticado?}
+    B -->|No| C[Pantalla login]
+    C --> D{¿Credenciales válidas?}
+    D -->|No| E{¿5 fallos?}
+    E -->|Sí| F[Bloqueo temporal]
+    E -->|No| C
+    D -->|Sí| G[Inicio de sesión / redirección panel]
+    B -->|Sí| G
+  end
+
+  subgraph admin["Rol administrador (RNF2)"]
+    G --> H{¿Rol admin?}
+    H -->|Sí| I[Gestión clientes: alta / edición / baja con integridad]
+    I --> J[Gestión planes: alta y estado ACTIVO/INACTIVO RF4]
+    J --> K[Alta usuarios y consulta auditoría RNF4]
+    K --> L[Consultas validación /admin/validacion]
+  end
+
+  subgraph ventas["Rol operativo / vendedor (RNF2)"]
+    H -->|No| M[Vista restringida: solo datos necesarios]
+    M --> N[Consulta planes activos]
+    N --> O[Registrar inscripción cliente-plan RF3]
+    O --> P[(fecha_registro automática RNF4)]
+  end
+
+  subgraph bd["Base de datos"]
+    P --> Q[(Integridad FK ON DELETE RESTRICT RNF6)]
+    I --> Q
+    J --> Q
+  end
+
+  subgraph respaldo["Continuidad RNF5"]
+    L --> R[export_backup.py → script SQL completo]
+  end
